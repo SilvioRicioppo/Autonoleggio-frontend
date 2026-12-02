@@ -29,7 +29,15 @@ import { VeicoloSummary } from '../core/models/api.models';
       </div>
     </a>
   `,
+
   styles: `
+
+    :root {
+      --hue: 200;       /* Numero puro per la tonalità */
+      --art-l1: 85%;    /* Percentuale esplicita per la luminosità */
+      --art-l2: 45%;    /* Percentuale esplicita per la luminosità */
+      --brand: #4f46e5; /* Colore brand principale  */
+    }
     .vcard { display: block; color: inherit; text-decoration: none; transition: transform 0.12s, box-shadow 0.12s; }
     .vcard:hover { transform: translateY(-2px); text-decoration: none; }
     .art {

@@ -75,6 +75,24 @@ import { StatusBadgeComponent } from '../../shared/status-badge.component';
     }
   `,
   styles: `
+    :root {
+      --hue: 200;       /* Numero puro per la tonalità */
+      --art-l1: 85%;    /* Percentuale esplicita per la luminosità */
+      --art-l2: 45%;    /* Percentuale esplicita per la luminosità */
+      --brand: #4f46e5; /* Colore brand principale  */
+      --radius-sm: 6px;
+      --surface: #ffffff;
+      --surface-2: #f9fafb;
+      --border: #e5e7eb;
+      --info: var(--brand);
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --muted: #6b7280;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      --radius: 10px;
+      --text: #111827;
+    }
     .kpis { margin-bottom: 1rem; }
     .block { align-items: start; }
     .states { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
