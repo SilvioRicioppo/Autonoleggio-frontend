@@ -1,0 +1,87 @@
+<div class="container page">
+  <div class="page-header">
+    <div>
+      <h1>Il mio profilo</h1>
+      <p>Per prenotare servono i tuoi dati anagrafici e una patente in corso di validità.</p>
+    </div>
+  </div>
+
+  @if (state.loading() && !state.profile()) {
+    <app-loader />
+  } @else if (state.profile(); as p) {
+    <div class="checklist card">
+      <h2>Per prenotare</h2>
+      <ul>
+        <li [class.done]="state.profileComplete()">
+          <span class="mark">{{ state.profileComplete() ? '✓' : '○' }}</span>
+          Codice fiscale e data di nascita
+        </li>
+        <li [class.done]="state.validLicense()">
+          <span class="mark">{{ state.validLicense() ? '✓' : '○' }}</span>
+          Patente valida (non scaduta)
+        </li>
+      </ul>
+      @if (state.readyToBook()) {
+        <div class="alert ok">
+          <span class="grow">Tutto a posto: puoi prenotare.</span>
+          <a routerLink="/veicoli">Vai al catalogo</a>
+        </div>
+      }
+    </div>
+
+    <div class="layout">
+      <form class="card" [formGroup]="form" (ngSubmit)="save()">
+        <h2>Dati personali</h2>
+        <dl class="kv identity">
+          <dt>Nome</dt><dd>{{ p.nome }} {{ p.cognome }}</dd>
+          <dt>Email</dt><dd>{{ p.email }}</dd>
+          <dt>Noleggi</dt><dd>{{ p.numeroNoleggi }}</dd>
+        </dl>
+        <p class="muted small">Nome ed email arrivano dal tuo account e si modificano da Keycloak.</p>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label for="p-tel">Telefono</label>
+            <input id="p-tel" type="tel" formControlName="telefono" placeholder="+393331234567" />
+            @if (form.controls.telefono.touched && form.controls.telefono.errors) {
+              <span class="error">Numero non valido (6–15 cifre, prefisso + facoltativo).</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="p-cf">Codice fiscale</label>
+            <input id="p-cf" type="text" formControlName="codiceFiscale" maxlength="16"
+                   autocomplete="off" class="upper mono" />
+            @if (p.codiceFiscale) {
+              <span class="hint">Non più modificabile.</span>
+            } @else if (form.controls.codiceFiscale.touched && form.controls.codiceFiscale.errors) {
+              <span class="error">Codice fiscale non valido (16 caratteri).</span>
+            } @else {
+              <span class="hint">Si può impostare una sola volta.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="p-nascita">Data di nascita</label>
+            <input id="p-nascita" type="date" formControlName="dataNascita" [max]="today" />
+            @if (p.dataNascita) {
+              <span class="hint">Non più modificabile.</span>
+            } @else {
+              <span class="hint">Età minima per noleggiare: 21 anni.</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn" [disabled]="saving() || form.pristine">
+            {{ saving() ? 'Salvataggio…' : 'Salva modifiche' }}
+          </button>
+        </div>
+      </form>
+
+      <app-documents-section />
+    </div>
+  } @else {
+    <div class="alert danger">Impossibile caricare il profilo. Ricarica la pagina o riprova più tardi.</div>
+  }
+</div>
