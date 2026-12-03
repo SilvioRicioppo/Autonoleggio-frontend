@@ -1,0 +1,151 @@
+<div class="container page">
+  @if (loading()) {
+    <app-loader />
+  } @else if (notFound() || !rental()) {
+    <app-empty-state icon="🧾" title="Noleggio non trovato"
+                     text="Il noleggio non esiste oppure non hai i permessi per vederlo.">
+      <a class="btn" routerLink="/noleggi">Torna ai miei noleggi</a>
+    </app-empty-state>
+  } @else {
+    @let r = rental()!;
+    <a class="back" [routerLink]="backLink()">← Indietro</a>
+
+    <div class="page-header">
+      <div>
+        <h1>{{ r.descrizioneVeicolo }}</h1>
+        <p>Noleggio n° {{ r.id }}</p>
+      </div>
+      <app-status-badge [stato]="r.stato" />
+    </div>
+
+    <div class="card progress">
+      @if (r.stato === 'ANNULLATO') {
+        <div class="alert">Questa prenotazione è stata annullata.</div>
+      } @else {
+        <ol class="stepper">
+          @for (s of steps; track s.stato; let i = $index) {
+            <li [class]="stepClass(i)"><span class="dot">{{ stepClass(i) === 'done' ? '✓' : i + 1 }}</span>{{ s.label }}</li>
+          }
+        </ol>
+      }
+    </div>
+
+    @if (canPay() && !payOpen()) {
+      <div class="alert warn pay-alert">
+        <span class="grow">Pagamento da completare: <strong>{{ r.importo | currency: 'EUR' }}</strong></span>
+        <button type="button" class="btn sm" (click)="payOpen.set(true)">Paga ora</button>
+      </div>
+    }
+
+    <div class="grid cols-2 columns">
+      <section class="card">
+        <h2>Riepilogo</h2>
+        <dl class="kv">
+          @if (isAdmin()) { <dt>Cliente</dt><dd>{{ r.nomeUtente }}</dd> }
+          <dt>Veicolo</dt>
+          <dd>
+            <a [routerLink]="['/veicoli', r.idVeicolo]">{{ r.descrizioneVeicolo }}</a>
+          </dd>
+          <dt>Ritiro</dt><dd>{{ r.dataRitiro | date: 'EEEE d MMMM y' }}<br /><span class="muted small">{{ r.nomeSedeRitiro }}</span></dd>
+          <dt>Consegna</dt><dd>{{ r.dataConsegna | date: 'EEEE d MMMM y' }}<br /><span class="muted small">{{ r.nomeSedeConsegna }}</span></dd>
+          <dt>Importo</dt><dd class="amount">{{ r.importo | currency: 'EUR' }}</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Pagamenti</h2>
+        @if (r.pagamenti.length === 0) {
+          <p class="muted">Nessun pagamento registrato.</p>
+        }
+        <ul class="payments">
+          @for (p of r.pagamenti; track p.id) {
+            <li>
+              <div class="grow">
+                <strong>{{ metodoMeta[p.metodo].icon }} {{ metodoMeta[p.metodo].label }}</strong>
+                <div class="muted small">{{ p.importo | currency: 'EUR' }}</div>
+              </div>
+              <app-status-badge [stato]="p.stato" />
+              <div class="pay-actions">
+                @if (p.idFattura) {
+                  <a class="btn secondary sm" [routerLink]="['/fatture', p.idFattura]">Fattura</a>
+                } @else if (p.stato === 'COMPLETATO') {
+                  <button type="button" class="btn ghost sm" (click)="load()">Fattura in arrivo — aggiorna</button>
+                }
+                @if (isAdmin() && p.stato === 'IN_ATTESA') {
+                  <button type="button" class="btn sm" [disabled]="busy()" (click)="confirmPayment(p)">
+                    Conferma incasso
+                  </button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (canPay()) {
+          <button type="button" class="btn block" (click)="payOpen.set(true)">Paga {{ r.importo | currency: 'EUR' }}</button>
+        }
+      </section>
+    </div>
+
+    @if (canCancel() || canStart() || canFinish()) {
+      <section class="card actions">
+        <h2>Azioni</h2>
+        <div class="row">
+          @if (canStart()) {
+            <button type="button" class="btn" [disabled]="busy() || startTooEarly()" (click)="start()">
+              Consegna il veicolo
+            </button>
+            @if (startTooEarly()) {
+              <span class="muted small">Disponibile dal {{ r.dataRitiro | date: 'd MMM' }}.</span>
+            }
+          }
+          @if (canFinish()) {
+            <button type="button" class="btn" [disabled]="busy()" (click)="finishOpen.set(true)">Registra riconsegna</button>
+          }
+          @if (canCancel()) {
+            <button type="button" class="btn danger-outline" [disabled]="busy()" (click)="cancel()">Annulla prenotazione</button>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+@if (payOpen() && rental(); as r) {
+  <app-modal title="Scegli come pagare" (closed)="payOpen.set(false)">
+    <p>Totale da pagare: <strong class="amount">{{ r.importo | currency: 'EUR' }}</strong></p>
+    <div class="methods" role="radiogroup" aria-label="Metodo di pagamento">
+      @for (m of metodi; track m) {
+        <label class="method" [class.selected]="method() === m">
+          <input type="radio" name="metodo" [value]="m" [checked]="method() === m" (change)="method.set(m)" />
+          <span class="ico">{{ metodoMeta[m].icon }}</span>
+          <span class="txt">
+            <strong>{{ metodoMeta[m].label }}</strong>
+            <small class="muted">{{ metodoMeta[m].hint }}</small>
+          </span>
+        </label>
+      }
+    </div>
+    <p class="muted small">Ambiente dimostrativo: nessun addebito reale viene effettuato.</p>
+    <ng-container modal-actions>
+      <button type="button" class="btn secondary" (click)="payOpen.set(false)">Più tardi</button>
+      <button type="button" class="btn" [disabled]="busy()" (click)="submitPayment()">
+        {{ busy() ? 'Elaborazione…' : 'Conferma pagamento' }}
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+@if (finishOpen()) {
+  <app-modal title="Riconsegna del veicolo" (closed)="finishOpen.set(false)">
+    <div class="field">
+      <label for="km">Chilometri finali</label>
+      <input id="km" type="number" min="0" [formControl]="kmFinali" />
+      @if (kmFinali.touched && kmFinali.invalid) { <span class="error">Inserisci i km rilevati.</span> }
+      <span class="hint">Non possono essere inferiori ai km attuali del veicolo. Il veicolo passa alla filiale di consegna.</span>
+    </div>
+    <ng-container modal-actions>
+      <button type="button" class="btn secondary" (click)="finishOpen.set(false)">Annulla</button>
+      <button type="button" class="btn" (click)="finish()">Concludi noleggio</button>
+    </ng-container>
+  </app-modal>
+}

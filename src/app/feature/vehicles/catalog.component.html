@@ -1,0 +1,98 @@
+<section class="hero">
+  <div class="container">
+    <h1>Trova il veicolo giusto per il tuo viaggio</h1>
+    <p>Scegli le date e la filiale: ti mostriamo solo i veicoli realmente liberi nel periodo.</p>
+
+    <form class="card search" [formGroup]="form" (ngSubmit)="search()">
+      <div class="field">
+        <label for="f-inizio">Ritiro</label>
+        <input id="f-inizio" type="date" formControlName="dataInizio" [min]="today" />
+      </div>
+      <div class="field">
+        <label for="f-fine">Consegna</label>
+        <input id="f-fine" type="date" formControlName="dataFine" [min]="form.value.dataInizio || today" />
+      </div>
+      <div class="field">
+        <label for="f-filiale">Filiale</label>
+        <select id="f-filiale" formControlName="idFiliale">
+          <option value="">Tutte</option>
+          @for (f of filiali(); track f.id) {
+            <option [value]="f.id">{{ f.nome }} — {{ f.citta }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-segmento">Categoria</label>
+        <select id="f-segmento" formControlName="idSegmento">
+          <option value="">Tutte</option>
+          @for (s of segmenti(); track s.id) {
+            <option [value]="s.id">{{ s.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn">Cerca</button>
+        <button type="button" class="btn ghost" (click)="reset()">Azzera</button>
+      </div>
+
+      @if (form.errors && (form.touched || form.dirty)) {
+        <p class="error full">
+          @if (form.errors['periodIncomplete']) { Inserisci sia la data di ritiro sia quella di consegna. }
+          @else if (form.errors['periodPast']) { La data di ritiro non può essere nel passato. }
+          @else if (form.errors['periodOrder']) { La consegna non può precedere il ritiro. }
+        </p>
+      }
+    </form>
+  </div>
+</section>
+
+<div class="container page">
+  <div class="results-head">
+    <div>
+      <h2>
+        @if (hasPeriod()) { Veicoli disponibili } @else { Tutti i veicoli }
+        <span class="muted">({{ results().length }})</span>
+      </h2>
+      @if (hasPeriod()) {
+        <p class="muted small">Dal {{ applied().dataInizio | date: 'd MMM y' }} al {{ applied().dataFine | date: 'd MMM y' }}</p>
+      }
+    </div>
+    <div class="row">
+      @if (!hasPeriod()) {
+        <label class="check">
+          <input type="checkbox" [checked]="soloDisponibili()" (change)="soloDisponibili.set(!soloDisponibili())" />
+          Solo disponibili
+        </label>
+      }
+      <div class="field sort">
+        <label class="sr-only" for="sort">Ordina per</label>
+        <select id="sort" [value]="ordine()" (change)="setOrdine($any($event.target).value)">
+          <option value="prezzo-asc">Prezzo crescente</option>
+          <option value="prezzo-desc">Prezzo decrescente</option>
+          <option value="nome">Nome</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loader label="Cerco i veicoli…" />
+  } @else if (failed()) {
+    <app-empty-state icon="⚠️" title="Impossibile caricare i veicoli"
+                     text="Il server non risponde. Riprova tra qualche istante.">
+      <button type="button" class="btn" (click)="search()">Riprova</button>
+    </app-empty-state>
+  } @else if (results().length === 0) {
+    <app-empty-state icon="🔎" title="Nessun veicolo trovato"
+                     text="Prova a cambiare le date, la filiale o la categoria.">
+      <button type="button" class="btn secondary" (click)="reset()">Azzera i filtri</button>
+    </app-empty-state>
+  } @else {
+    <div class="grid cards">
+      @for (v of results(); track v.id) {
+        <app-vehicle-card [vehicle]="v" [dataInizio]="applied().dataInizio" [dataFine]="applied().dataFine" />
+      }
+    </div>
+  }
+</div>
+

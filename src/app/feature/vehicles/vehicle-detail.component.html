@@ -1,0 +1,117 @@
+<div class="container page">
+  @if (loading()) {
+    <app-loader />
+  } @else if (notFound() || !vehicle()) {
+    <app-empty-state icon="🚫" title="Veicolo non trovato" text="Il veicolo richiesto non esiste o è stato rimosso.">
+      <a class="btn" routerLink="/veicoli">Torna al catalogo</a>
+    </app-empty-state>
+  } @else {
+    @let v = vehicle()!;
+    <a class="back" routerLink="/veicoli">← Torna al catalogo</a>
+
+    <div class="layout">
+      <section class="stack">
+        <div class="card">
+          <div class="row between">
+            <div>
+              <div class="seg">{{ v.nomeSegmento }}</div>
+              <h1>{{ v.marca }} {{ v.modello }}</h1>
+            </div>
+            @if (v.disponibile) {
+              <span class="badge ok">Disponibile</span>
+            } @else {
+              <span class="badge danger">Non disponibile</span>
+            }
+          </div>
+
+          @if (v.descrizione) { <p class="desc">{{ v.descrizione }}</p> }
+
+          <dl class="kv">
+            <dt>Targa</dt><dd class="mono">{{ v.targa }}</dd>
+            <dt>Chilometraggio</dt><dd>{{ v.km | number: '1.0-0' }} km</dd>
+            <dt>Categoria</dt><dd>{{ v.nomeSegmento }}</dd>
+            <dt>Tariffa giornaliera</dt>
+            <dd>{{ v.tariffaGiornaliera | currency: 'EUR' : 'symbol' : '1.0-2' }}</dd>
+          </dl>
+        </div>
+
+        <div class="card">
+          <h2>Dove si ritira</h2>
+          <p class="pickup">
+            <strong>{{ v.nomeFiliale }}</strong><br />
+            <span class="muted">{{ v.cittaFiliale }}</span>
+          </p>
+          <p class="muted small">
+            Il veicolo si ritira presso questa filiale; puoi scegliere di riconsegnarlo in un'altra sede.
+          </p>
+        </div>
+      </section>
+
+      <aside>
+        <form class="card booking" [formGroup]="form" (ngSubmit)="book()">
+          <h2>Prenota</h2>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="b-ritiro">Ritiro</label>
+              <input id="b-ritiro" type="date" formControlName="dataRitiro" [min]="today" />
+            </div>
+            <div class="field">
+              <label for="b-consegna">Consegna</label>
+              <input id="b-consegna" type="date" formControlName="dataConsegna"
+                     [min]="form.value.dataRitiro || today" />
+            </div>
+            <div class="field full">
+              <label for="b-sede">Riconsegna presso</label>
+              <select id="b-sede" formControlName="idSedeConsegna">
+                @for (f of filiali(); track f.id) {
+                  <option [ngValue]="f.id">{{ f.nome }} — {{ f.citta }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (dateError(); as err) {
+            <p class="error">{{ err }}</p>
+          } @else {
+            <div class="summary">
+              <div class="row between">
+                <span>{{ v.tariffaGiornaliera | currency: 'EUR' : 'symbol' : '1.0-2' }} × {{ days() }}
+                  {{ days() === 1 ? 'giorno' : 'giorni' }}</span>
+                <strong class="total">{{ estimate() | currency: 'EUR' }}</strong>
+              </div>
+              <p class="muted small">Stima: l'importo definitivo viene calcolato dal server.</p>
+            </div>
+
+            @if (checking()) {
+              <p class="muted small">Verifico la disponibilità…</p>
+            } @else if (availability() === true) {
+              <p class="avail ok">✓ Libero nel periodo scelto</p>
+            } @else if (availability() === false) {
+              <p class="avail bad">✗ Già prenotato nel periodo scelto: prova con altre date.</p>
+            }
+          }
+
+          @if (!v.disponibile) {
+            <div class="alert danger">Questo veicolo non è al momento prenotabile.</div>
+          }
+
+          @if (!auth.authenticated()) {
+            <button type="submit" class="btn lg block" [disabled]="!v.disponibile">Accedi per prenotare</button>
+            <p class="muted small center">Il catalogo è pubblico, per prenotare serve un account.</p>
+          } @else if (profile.loaded() && !profile.readyToBook()) {
+            <div class="alert warn">
+              <span class="grow">Per prenotare ti mancano: {{ profile.missing().join(' e ') }}.</span>
+            </div>
+            <a class="btn lg block" routerLink="/profilo">Completa il profilo</a>
+          } @else {
+            <button type="submit" class="btn lg block" [disabled]="!canBook()">
+              {{ submitting() ? 'Prenotazione in corso…' : 'Prenota ora' }}
+            </button>
+            <p class="muted small center">Il pagamento si completa nel passaggio successivo.</p>
+          }
+        </form>
+      </aside>
+    </div>
+  }
+</div>

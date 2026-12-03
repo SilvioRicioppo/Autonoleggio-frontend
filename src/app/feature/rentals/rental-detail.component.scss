@@ -1,0 +1,21 @@
+.back { display: inline-block; margin-bottom: 1rem; font-weight: 600; }
+.progress { margin-bottom: 1rem; }
+.pay-alert { margin-bottom: 1rem; align-items: center; }
+.columns { align-items: start; margin-bottom: 1rem; }
+.amount { font-size: 1.2rem; }
+.actions h2 { margin-bottom: 0.75rem; }
+.error { color: var(--danger); font-size: 0.8rem; }
+
+.payments { list-style: none; padding: 0; margin: 0 0 1rem; }
+.payments li { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+.payments li:last-child { border-bottom: 0; }
+.grow { flex: 1; min-width: 150px; }
+.pay-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.methods { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+.method { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.method:hover { background: var(--surface-2); }
+.method.selected { border-color: var(--brand); background: var(--brand-soft); }
+.method input { accent-color: var(--brand); width: 1.05rem; height: 1.05rem; }
+.method .ico { font-size: 1.4rem; }
+.method .txt { display: flex; flex-direction: column; }
