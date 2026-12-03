@@ -1,0 +1,44 @@
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" routerLink="/veicoli" (click)="closeMenus()">
+      <span class="logo" aria-hidden="true">🚗</span> Autonoleggio
+    </a>
+
+    <button type="button" class="burger" aria-label="Apri il menu" [attr.aria-expanded]="menuOpen()"
+            (click)="menuOpen.set(!menuOpen())">☰</button>
+
+    <nav class="nav" [class.open]="menuOpen()" aria-label="Principale">
+      <a routerLink="/veicoli" routerLinkActive="active" (click)="closeMenus()">Veicoli</a>
+      @if (auth.authenticated()) {
+        <a routerLink="/noleggi" routerLinkActive="active" (click)="closeMenus()">I miei noleggi</a>
+        <a routerLink="/profilo" routerLinkActive="active" (click)="closeMenus()">Profilo</a>
+      }
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active" (click)="closeMenus()">Amministrazione</a>
+      }
+
+      <span class="spacer"></span>
+
+      @if (auth.authenticated()) {
+        <div class="user">
+          <button type="button" class="user-btn" [attr.aria-expanded]="userMenuOpen()"
+                  (click)="userMenuOpen.set(!userMenuOpen())">
+            <span class="avatar">{{ auth.initials() }}</span>
+            <span class="uname">{{ auth.displayName() }}</span>
+          </button>
+          @if (userMenuOpen()) {
+            <div class="dropdown" role="menu">
+              <button type="button" role="menuitem" (click)="goto('/profilo')">Il mio profilo</button>
+              <button type="button" role="menuitem" (click)="goto('/noleggi')">I miei noleggi</button>
+              <hr />
+              <button type="button" role="menuitem" (click)="auth.logout()">Esci</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <button type="button" class="btn secondary sm" (click)="auth.login()">Accedi</button>
+        <button type="button" class="btn sm" (click)="auth.register()">Registrati</button>
+      }
+    </nav>
+  </div>
+</header>

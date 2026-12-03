@@ -73,9 +73,6 @@ interface InvoiceView {
     </div>
   `,
   styles: `
-    :root {
-      --border: #e5e7eb;
-    }
     .toolbar { margin-bottom: 1rem; }
     .invoice { max-width: 780px; margin-inline: auto; padding: 2rem; }
     header { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }

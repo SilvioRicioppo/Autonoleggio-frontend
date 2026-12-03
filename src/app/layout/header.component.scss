@@ -1,0 +1,33 @@
+.site-header { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); }
+.bar { display: flex; align-items: center; gap: 1.5rem; min-height: 60px; }
+.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.1rem; color: var(--text); letter-spacing: -0.02em; }
+.brand:hover { text-decoration: none; }
+.logo { font-size: 1.3rem; }
+.burger { display: none; margin-left: auto; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.2rem; border-radius: 8px; padding: 0.2rem 0.6rem; cursor: pointer; }
+
+.nav { display: flex; align-items: center; gap: 0.25rem; flex: 1; }
+.nav > a { padding: 0.45rem 0.8rem; border-radius: 8px; color: var(--muted); font-weight: 600; }
+.nav > a:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }
+.nav > a.active { color: var(--brand); background: var(--brand-soft); }
+.spacer { flex: 1; }
+.nav .btn + .btn { margin-left: 0.4rem; }
+
+.user { position: relative; }
+.user-btn { display: flex; align-items: center; gap: 0.55rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0.2rem 0.8rem 0.2rem 0.25rem; cursor: pointer; font: inherit; font-weight: 600; }
+.user-btn:hover { background: var(--surface-2); }
+.avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 0.75rem; font-weight: 700; }
+.uname { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropdown { position: absolute; right: 0; top: calc(100% + 0.4rem); min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 0.35rem; z-index: 10; }
+.dropdown button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); font: inherit; padding: 0.5rem 0.7rem; border-radius: 6px; cursor: pointer; }
+.dropdown button:hover { background: var(--surface-2); }
+.dropdown hr { border: 0; border-top: 1px solid var(--border); margin: 0.3rem 0; }
+
+@media (max-width: 820px) {
+  .burger { display: block; }
+  .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 0.25rem; padding: 0.75rem 1rem 1rem; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  .nav.open { display: flex; }
+  .spacer { display: none; }
+  .nav .btn + .btn { margin-left: 0; }
+  .dropdown { position: static; box-shadow: none; margin-top: 0.4rem; }
+  .uname { max-width: none; }
+}
